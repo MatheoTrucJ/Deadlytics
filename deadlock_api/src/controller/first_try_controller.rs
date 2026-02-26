@@ -1,0 +1,32 @@
+use crate::logic_layer::first_try_logic::ItemService;
+use crate::logic_layer::simple_item_dto::SimpleItemFormat;
+
+pub struct ItemController {
+    service: ItemService,
+}
+
+impl ItemController {
+    pub fn new(service: ItemService) -> Self {
+        Self { service }
+    }
+
+    pub async fn get_all_items(&self) -> Result<Vec<SimpleItemFormat>, Box<dyn std::error::Error>> {
+    println!("🚀 Controller: Asking logic layer for items...");
+
+    // 1. Remove the type annotations from Ok() and Err()
+    match self.service.get_all_items_simple().await {
+        Ok(result) => {
+            println!("✅ Controller Output: Got {} items!", result.len());
+            
+            // 2. Return the Ok result so the function completes successfully
+            Ok(result) 
+        },
+        Err(e) => {
+            eprintln!("⚠️ Controller Error: {}", e);
+            
+            // 3. Return the Error if it fails
+            Err(e) 
+        }
+    }
+}
+}
