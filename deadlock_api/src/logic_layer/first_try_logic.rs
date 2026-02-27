@@ -11,9 +11,20 @@ impl ItemService {
         Self { repo }
     }
 
-    pub async fn get_all_items_simple(&self) -> Result<Vec<SimpleItemFormat>, Box<dyn std::error::Error>> {
+    pub async fn get_all_items_simple(&self) -> Result<Vec<SimpleItemFormat>, Box<dyn std::error::Error + Send + Sync>> {
         let data: Vec<DeadlockItem> = self.repo.get_all_items().await?;
         
+        let mut items_simple: Vec<SimpleItemFormat> = Vec::new(); 
+        
+        for item in data {
+            items_simple.push(full_item_to_simple(item));
+        }
+        
+        Ok(items_simple) 
+    }
+
+    pub async fn get_all_hero_items(&self, id: i32) -> Result<Vec<SimpleItemFormat>, Box<dyn std::error::Error>> {
+        let data: Vec<DeadlockItem> = self.repo.get_all_items_hero(id).await?;
         let mut items_simple: Vec<SimpleItemFormat> = Vec::new(); 
         
         for item in data {

@@ -38,6 +38,24 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             eprintln!("Something went wrong: {}", e);
         }
     }; // (Put a semicolon here since it's just a statement executing code)
+    match controller.get_all_hero_items(1).await {
+
+        Ok(result) => { 
+            for item in result.into_iter().take(50) {
+                println!("Item name: {}", item.name);
+                println!("Class name: {}", item.class_name);
+                println!("Property label: {}", match item.property_label {
+                Some(label) => label, // If it exists, return the string
+                None => "N/A".to_string(), // If it's missing, return a fallback string
+                });
+                println!("||~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~||");
+            }
+        },
+
+        Err(e) => {
+            eprintln!("Something went wrong: {}", e);
+        }
+    };
 
     Ok(())
 }

@@ -11,22 +11,41 @@ impl ItemController {
     }
 
     pub async fn get_all_items(&self) -> Result<Vec<SimpleItemFormat>, Box<dyn std::error::Error>> {
-    println!("🚀 Controller: Asking logic layer for items...");
+        println!("🚀 Controller: Asking logic layer for items...");
 
-    // 1. Remove the type annotations from Ok() and Err()
-    match self.service.get_all_items_simple().await {
-        Ok(result) => {
-            println!("✅ Controller Output: Got {} items!", result.len());
+        // 1. Remove the type annotations from Ok() and Err()
+        match self.service.get_all_items_simple().await {
+            Ok(result) => {
+                println!("✅ Controller Output: Got {} items!", result.len());
             
-            // 2. Return the Ok result so the function completes successfully
-            Ok(result) 
-        },
-        Err(e) => {
-            eprintln!("⚠️ Controller Error: {}", e);
+                // 2. Return the Ok result so the function completes successfully
+                Ok(result) 
+            },
+            Err(e) => {
+                eprintln!("⚠️ Controller Error: {}", e);
             
-            // 3. Return the Error if it fails
-            Err(e) 
+                // 3. Return the Error if it fails
+                Err(e) 
+            }
         }
     }
-}
+    pub async fn get_all_hero_items(&self, id: i32) -> Result<Vec<SimpleItemFormat>, Box<dyn std::error::Error>> {
+       println!("🚀 Controller: Asking logic layer for hero abilities...");
+
+        // 1. Remove the type annotations from Ok() and Err()
+        match self.service.get_all_hero_items(id).await {
+            Ok(result) => {
+                println!("✅ Controller Output: Got {} abilities", result.len());
+            
+                // 2. Return the Ok result so the function completes successfully
+                Ok(result) 
+            },
+            Err(e) => {
+                eprintln!("⚠️ Controller Error: {}", e);
+            
+                // 3. Return the Error if it fails
+                Err(e) 
+            }
+        } 
+    }
 }
