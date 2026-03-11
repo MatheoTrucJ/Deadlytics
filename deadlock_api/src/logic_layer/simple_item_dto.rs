@@ -1,5 +1,5 @@
 pub struct SimpleItemFormat {
-    pub id: u32,
+    pub id: i64,
     pub name: String,
     pub class_name: String,
     // We use HashMap because "properties" has dynamic keys

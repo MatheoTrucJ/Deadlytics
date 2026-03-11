@@ -1,6 +1,9 @@
 use crate::dbaccess_layer::first_try_dataaccess::ItemRepository;
-use crate::dbaccess_layer::deadlock_items::DeadlockItem;
+use crate::dbaccess_layer::deadlock_items::Item;
+use crate::dbaccess_layer::shop_item_raw::ShopItem;
+use crate::logic_layer::basic_item_dto::BasicItemDto;
 use super::simple_item_dto::SimpleItemFormat;
+
 
 pub struct ItemService {
     repo: Box<dyn ItemRepository>,
@@ -11,20 +14,16 @@ impl ItemService {
         Self { repo }
     }
 
-    pub async fn get_all_items_simple(&self) -> Result<Vec<SimpleItemFormat>, Box<dyn std::error::Error + Send + Sync>> {
-        let data: Vec<DeadlockItem> = self.repo.get_all_items().await?;
+    pub async fn get_all_items_basic(&self) -> Result<Vec<BasicItemDto>, Box<dyn std::error::Error + Send + Sync>> {
+        let data: Vec<ShopItem> = self.repo.get_all_items().await?;
         
-        let mut items_simple: Vec<SimpleItemFormat> = Vec::new(); 
+        let mut items_basic: Vec<BasicItemDto> = data.into_iter().map(|item: ShopItem| item.into()).collect();
         
-        for item in data {
-            items_simple.push(full_item_to_simple(item));
-        }
-        
-        Ok(items_simple) 
+        Ok(items_basic) 
     }
 
-    pub async fn get_all_hero_items(&self, id: i32) -> Result<Vec<SimpleItemFormat>, Box<dyn std::error::Error>> {
-        let data: Vec<DeadlockItem> = self.repo.get_all_items_hero(id).await?;
+    /* pub async fn get_all_hero_items(&self, id: i32) -> Result<Vec<SimpleItemFormat>, Box<dyn std::error::Error>> {
+        let data: Vec<Item> = self.repo.get_all_items_hero(id).await?;
         let mut items_simple: Vec<SimpleItemFormat> = Vec::new(); 
         
         for item in data {
@@ -32,10 +31,10 @@ impl ItemService {
         }
         
         Ok(items_simple) 
-    }
+    } */
 }
 
-fn full_item_to_simple(rawitem: DeadlockItem) -> SimpleItemFormat {
+/* fn full_item_to_simple(rawitem: Item) -> SimpleItemFormat {
         let (property_value, property_label) = rawitem.properties
         .map(|p| (p.value, p.label))
         .unwrap_or((None, None));
@@ -58,4 +57,4 @@ fn full_item_to_simple(rawitem: DeadlockItem) -> SimpleItemFormat {
         description_passive,
     };
     return res;
-}
+} */
