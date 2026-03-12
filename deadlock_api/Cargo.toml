@@ -4,12 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-# The Deadlock API client from GitHub
-deadlock-api-client = { git = "https://github.com/deadlock-api/openapi-clients", path = "rust/api" }
+# Cargo will scan the repo and find the crate named 'deadlock-api-client'
+deadlock_api_client = { git = "https://github.com/deadlock-api/openapi-clients" }
 
-# Tokio is the engine that allows 'async' code to run
 tokio = { version = "1", features = ["full"] }
-
-# Serde helps convert JSON from the API into Rust variables
+reqwest = { version = "0.11", features = ["json"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+async-trait = "0.1.89"
