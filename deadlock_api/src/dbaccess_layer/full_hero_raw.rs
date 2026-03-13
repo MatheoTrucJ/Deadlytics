@@ -92,5 +92,14 @@ pub struct StatValue {
 
 pub struct HeroAndAbility {
     pub hero: Hero,
-    pub ability: Ability
+    pub abilities: Vec<Ability>
+}
+
+impl HeroAndAbility {
+    pub fn new(hero: Hero, abilities: Vec<Ability>) -> Self {
+        Self {
+            hero,
+            abilities,
+        }
+    }
 }

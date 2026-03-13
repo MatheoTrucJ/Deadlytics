@@ -1,6 +1,9 @@
+use std::result;
+
 use crate::logic_layer::first_try_logic::ItemService;
 use crate::logic_layer::simple_item_dto::SimpleItemFormat;
 use crate::logic_layer::basic_item_dto::BasicItemDto;
+use crate::logic_layer::basic_hero_dto::BasicHeroAndAbilityDto;
 
 pub struct ItemController {
     service: ItemService,
@@ -26,6 +29,23 @@ impl ItemController {
                 eprintln!("⚠️ Controller Error: {}", e);
             
                 // 3. Return the Error if it fails
+                Err(e) 
+            }
+        }
+    }
+
+    pub async fn get_hero_by_id(&self, id:i32) -> Result<BasicHeroAndAbilityDto, Box<dyn std::error::Error>>{
+        println!("Asking logic layer for Hero with Abilities...");
+
+        match self.service.get_hero_by_id(id).await {
+            Ok(result) => {
+                println!("Logic successful, got {}, with {} abilities.", result.name, result.abilities.len());
+
+                Ok(result)
+            },
+            Err(e) => {
+                eprintln!("Gulp, an error occurred you idiot: {}", e);
+            
                 Err(e) 
             }
         }

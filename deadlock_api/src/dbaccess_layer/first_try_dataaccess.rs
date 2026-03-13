@@ -7,7 +7,7 @@ use crate::dbaccess_layer::full_hero_raw::{Ability, Hero, HeroAndAbility};
 pub trait ItemRepository: Send + Sync {
     async fn get_all_items(&self) -> Result<Vec<ShopItem>, Box<dyn std::error::Error + Send + Sync>>;
     async fn get_all_items_hero(&self, id: i32) -> Result<Vec<Item>, Box<dyn std::error::Error>>;
-    async fn get_hero_by_id(&self, id: i32) -> Result<Vec<HeroAndAbility>, Box<dyn std::error::Error>>;
+    async fn get_hero_by_id(&self, id: i32) -> Result<HeroAndAbility, Box<dyn std::error::Error>>;
 }
 
 pub struct DeadlockApiRepo;
@@ -22,9 +22,9 @@ impl ItemRepository for DeadlockApiRepo {
         let armor_url = "https://assets.deadlock-api.com/v2/items/by-slot-type/vitality";
 
         let (weapon_res, spirit_res, armor_res) = tokio::join!(
-            fetch_category(weapon_url),
-            fetch_category(spirit_url),
-            fetch_category(armor_url)
+            fetch_category_shopitem(weapon_url),
+            fetch_category_shopitem(spirit_url),
+            fetch_category_shopitem(armor_url)
         );
 
         let mut items_weapon: Vec<ShopItem> = weapon_res?;
@@ -43,20 +43,26 @@ impl ItemRepository for DeadlockApiRepo {
 
         Ok(items_hero)
     }
-    async fn get_hero_by_id(&self, id: i32) -> Result<Vec<HeroAndAbility>, Box<dyn std::error::Error>> {
-        let hero_url = "https://assets.deadlock-api.com/v2/heroes/1";
-        let ability_url = "https://assets.deadlock-api.com/v2/items/by-hero-id/1";
+    async fn get_hero_by_id(&self, id: i32) -> Result<HeroAndAbility, Box<dyn std::error::Error>> {
+        let hero_url = format!("https://assets.deadlock-api.com/v2/heroes/{}", id);
+        let ability_url = format!("https://assets.deadlock-api.com/v2/items/by-hero-id/{}", id);
 
-        let (hero_res:Result<Hero, Box<dyn StdError>>, ability_res:Result<Vec<Ability>, Box<dyn StdError>>) = tokio::join!(
-            fetch_category(hero_url),
-            fetch_category(ability_url)
-        );
+        let hero_res: Hero = reqwest::get(hero_url)
+            .await?
+            .json::<Hero>() 
+            .await?;
 
-        let mut hero: Hero = hero_res?;
-        let mut abilities: Vec<Ability> = ability_res?;
+        let abilities_res: Vec<Ability> = reqwest::get(ability_url)
+            .await?
+            .json::<Vec<Ability>>() 
+            .await?;
+
+        let hero_and_ability = HeroAndAbility::new(hero_res, abilities_res);
+
+        Ok(hero_and_ability)
     }
 }
-async fn fetch_category(url: &str) -> Result<Vec<ShopItem>, Box<dyn std::error::Error + Send + Sync>> {
+async fn fetch_category_shopitem(url: &str) -> Result<Vec<ShopItem>, Box<dyn std::error::Error + Send + Sync>> {
     let items: Vec<ShopItem> = reqwest::get(url)
         .await?
         .json::<Vec<ShopItem>>() 

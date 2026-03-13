@@ -1,6 +1,8 @@
 use crate::dbaccess_layer::first_try_dataaccess::ItemRepository;
 use crate::dbaccess_layer::deadlock_items::Item;
+use crate::dbaccess_layer::full_hero_raw::HeroAndAbility;
 use crate::dbaccess_layer::shop_item_raw::ShopItem;
+use crate::logic_layer::basic_hero_dto::BasicHeroAndAbilityDto;
 use crate::logic_layer::basic_item_dto::BasicItemDto;
 use super::simple_item_dto::SimpleItemFormat;
 
@@ -20,6 +22,14 @@ impl ItemService {
         let mut items_basic: Vec<BasicItemDto> = data.into_iter().map(|item: ShopItem| item.into()).collect();
         
         Ok(items_basic) 
+    }
+
+    pub async fn get_hero_by_id(&self, id: i32) -> Result<BasicHeroAndAbilityDto, Box<dyn std::error::Error>>{
+        let data: HeroAndAbility = self.repo.get_hero_by_id(id).await?;
+
+        let res: BasicHeroAndAbilityDto = BasicHeroAndAbilityDto::new(data.hero, data.abilities);
+
+        Ok(res)
     }
 
     /* pub async fn get_all_hero_items(&self, id: i32) -> Result<Vec<SimpleItemFormat>, Box<dyn std::error::Error>> {
