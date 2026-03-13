@@ -13,7 +13,7 @@ use logic_layer::simple_item_dto::SimpleItemFormat;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // 1. Setup Data Layer
-    let repo = Box::new(DeadlockApiRepo);
+    let repo = Box::new(DeadlockApiRepo::new());
 
     // 2. Setup Logic Layer (Inject Repo)
     let service = ItemService::new(repo);
